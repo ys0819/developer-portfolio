@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | YeonSeo Park</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="global-nav">
+        <div class="global-nav-container">
+            <a class="logo" href="index.html">YeonSeo Park</a>
+            <ul class="global-nav-links">
+                <li><a href="mailto:your-email@gmail.com">Email</a></li>
+                <li><a href="https://github.com" target="_blank">GitHub</a></li>
+                <li><a href="https://velog.io" target="_blank">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>안녕하세요, 문제를 해결하는 개발자입니다.</h1>
+        <p>상상을 현실로, 하드웨어부터 소프트웨어까지 폭넓은 스펙트럼으로 가치를 만들어냅니다.</p>
+        <button class="cta-btn" onclick="goToSelection()">프로젝트 보기</button>
+    </section>
+
+    <div id="selectionZone" class="selection-zone">
+        <div class="selector-container">
+            <a href="baram.html" class="select-link">바람</a>
+            <a href="pagether.html" class="select-link">페이지더</a>
+            <a href="cookiemoa.html" class="select-link">쿠키모아</a>
+            <a href="rocket.html" class="select-link">로켓동아리</a>
+        </div>
+    </div>
+
+    <script>
+        function goToSelection() {
+            const selectionZone = document.getElementById('selectionZone');
+            selectionZone.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

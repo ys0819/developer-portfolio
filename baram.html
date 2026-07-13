@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바람 | Portfolio</title>
+    <link rel="stylesheet" href="style.css"> 
+    
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden; 
+            height: 100%;
+        }
+
+        /* --- 📌 네비게이션 고정 엔진 (스크롤 컨텍스트 외부 완벽 격리) --- */
+        .global-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 48px;
+            z-index: 9999; /* 최상위 레이어 보장 */
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-sizing: border-box;
+        }
+        
+        .selection-zone {
+            position: fixed;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            z-index: 9998; /* 최상위 레이어 보장 */
+            background: rgba(22, 22, 23, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #333;
+            box-sizing: border-box;
+        }
+
+        /* --- 📌 본문 내용만 독립적으로 스크롤되는 독립 컨테이너 --- */
+        #scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            perspective: 1500px;
+            box-sizing: border-box;
+        }
+
+
+        /* 기본 풀화면 섹션 틀 */
+        .apple-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+            position: relative;
+            padding: 80px 10% 40px 10%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* --- 폰트 및 공통 디자인 시스템 --- */
+        .section-num {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0071e3; /* 가천대 협업 및 대여 플랫폼의 시그니처 블루 */
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #86868b;
+            margin: 0 0 20px 0;
+            line-height: 1.4;
+        }
+        p {
+            font-size: 15px;
+            color: #e8e8ed;
+            line-height: 1.6;
+            margin: 0 0 12px 0;
+        }
+
+        /* 기본 공통 이미지 박스 스타일 */
+        .image-container {
+            background: #1d1d1f;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #2d2d2f;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-placeholder-text {
+            color: #86868b;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* ==========================================================================
+           🎨 단락별 비대칭 커스텀 레이아웃 (바람 버전)
+           ========================================================================== */
+
+        /* [00. 인트로] */
+        .intro-section { flex-direction: column; text-align: center; }
+        .intro-tag { font-size: 14px; color: #86868b; letter-spacing: 2px; margin-bottom: 12px; }
+        .intro-title { font-size: 58px; font-weight: 700; line-height: 1.15; background: linear-gradient(180deg, #fff 50%, #86868b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* [01. 단락 Layout: 와이드 매거진 포스터형] */
+        .layout-poster {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1100px;
+        }
+        .layout-poster .top-info { display: flex; gap: 60px; align-items: flex-end; }
+        .layout-poster .top-info .text-content { flex: 1.2; }
+        .layout-poster .top-info .section-meta { flex: 0.8; font-size: 14px; color: #86868b; border-left: 2px solid #0071e3; padding-left: 20px; margin-bottom: 15px; }
+        .layout-poster .image-container { width: 100%; height: 350px; margin-top: 30px; }
+
+        /* [02. 단락 Layout: 좌우 분할 스플릿] */
+        .layout-split {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        .layout-split .text-content { flex: 1; }
+        .layout-split .image-container { flex: 1.2; height: 460px; }
+
+        /* [03. 단락 Layout: 상단 대형 스펙 헤드 + 하단 2열 정보 바] */
+        .layout-spec-top {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1100px;
+        }
+        .layout-spec-top .main-block { display: flex; gap: 50px; align-items: center; }
+        .layout-spec-top .main-block .text-content { flex: 1; }
+        .layout-spec-top .main-block .image-container { flex: 1.3; height: 380px; }
+        .layout-spec-top .bottom-bar { display: flex; gap: 30px; margin-top: 30px; background: #0c0c0d; padding: 20px; border-radius: 14px; border: 1px solid #1c1c1e; }
+        .layout-spec-top .bottom-bar .bar-col { flex: 1; font-size: 14px; color: #86868b; }
+        .layout-spec-top .bottom-bar .bar-col strong { color: #fff; font-size: 16px; display: block; margin-bottom: 4px; }
+
+        /* [04. 단락 Layout: 비대칭 플로팅 콤팩트 박스] */
+        .layout-floating {
+            display: flex;
+            width: 100%;
+            max-width: 1050px;
+            align-items: center;
+            gap: 50px;
+        }
+        .layout-floating .image-container { flex: 1; height: 420px; }
+        .layout-floating .text-content { flex: 1.1; background: #0e0e10; border: 1px solid #222; padding: 40px; border-radius: 24px; }
+
+        /* [05. 단락 Layout: 전면 히어로 카드 월] */
+        .layout-hero-card {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            background: linear-gradient(135deg, #09090b 0%, #000000 100%);
+            border: 1px solid #1f1f23;
+            border-radius: 28px;
+            padding: 50px;
+            align-items: center;
+            gap: 60px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+        .layout-hero-card .text-content { flex: 1; }
+        .layout-hero-card .image-container { flex: 1.2; height: 360px; box-shadow: 0 20px 40px rgba(0,71,227,0.15); }
+
+        /* ==========================================================================
+           ✨ 스크롤 인터랙션 3D 애니메이션 엔진
+           ========================================================================== */
+        .ani-target {
+            opacity: 0;
+            transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), filter 1.3s ease;
+            will-change: transform, opacity, filter;
+        }
+
+        /* 00. 인트로 모션 */
+        .intro-ani { transform: scale(0.9) translateY(30px); }
+        .intro-ani.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+        /* 01. 단락: 아래에서 부드럽게 펼쳐지는 시네마틱 롤 */
+        .post-head { transform: translateY(30px); }
+        .post-img { transform: scaleY(0.8) translateZ(-100px); filter: blur(10px); transition-delay: 0.15s; }
+        .post-head.visible, .post-img.visible { opacity: 1; transform: none; filter: blur(0); }
+
+        /* 02. 단락: 3D 우측 회전 결합 (공간 왜곡) */
+        .cube-l { transform: rotateY(-30deg) translateX(-50px) translateZ(-80px); }
+        .cube-r { transform: rotateY(30deg) translateX(50px) translateZ(-80px); transition-delay: 0.15s; }
+        .cube-l.visible, .cube-r.visible { opacity: 1; transform: none; }
+
+        /* 03. 단락: 탑다운 레이어 스택 모션 */
+        .spec-main { transform: translateY(40px); }
+        .spec-bar { transform: translateY(60px) scale(0.98); transition-delay: 0.25s; }
+        .spec-main.visible, .spec-bar.visible { opacity: 1; transform: none; }
+
+        /* 04. 단락: 안개 뚫고 전진하는 시네마틱 포커싱 */
+        .float-img { transform: translateX(-80px) scale(0.9); filter: blur(12px); }
+        .float-box { transform: translateX(50px) rotateZ(1deg); transition-delay: 0.2s; }
+        .float-img.visible, .float-box.visible { opacity: 1; transform: none; filter: blur(0); }
+
+        /* 05. 단락: 묵직한 전체 슬래브 팝업 카드 */
+        .hero-wall { transform: scale(0.9) translateZ(-180px) rotateX(12px); }
+        .hero-wall.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Global Navigation -->
+    <nav class="global-nav">
+        <div class="global-nav-container">
+            <a class="logo" href="index.html">YeonSeo Park</a>
+            <ul class="global-nav-links">
+                <li><a href="mailto:your-email@gmail.com">Email</a></li>
+                <li><a href="https://github.com" target="_blank">GitHub</a></li>
+                <li><a href="https://velog.io" target="_blank">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 2. Project Sub Navigation -->
+    <div class="selection-zone">
+        <div class="selector-container">
+            <a href="baram.html" class="select-link active">바람</a>
+            <a href="pagether.html" class="select-link">페이지더</a>
+            <a href="cookiemoa.html" class="select-link">쿠키모아</a>
+            <a href="rocket.html" class="select-link">로켓동아리</a>
+        </div>
+    </div>
+<div id="scroll-container">
+    <!-- 3. Intro Title Section -->
+    <section class="apple-section intro-section">
+        <div class="intro-tag ani-target intro-ani">Campus P2P Rental Platform</div>
+        <h1 class="intro-title ani-target intro-ani" style="transition-delay: 0.1s;">가천에서 필요한 것,<br>가천에서 빌리자. 바람.</h1>
+    </section>
+
+    <!-- 4. Paragraph 01 (와이드 매거진 포스터형 레이아웃) -->
+    <section class="apple-section">
+        <div class="layout-poster">
+            <div class="top-info ani-target post-head">
+                <div class="text-content">
+                    <div class="section-num">01</div>
+                    <h2>가천대학교 40대 총학생회 '청' 공식 협업.</h2>
+                    <h3>수기 장부와 아날로그 행정의 번거로움을 완전히 끝내다.</h3>
+                </div>
+                <div class="section-meta">
+                    해커톤의 혁신적인 아이디어로 출발하여, 총학생회 공식 자산 관리 및 캠퍼스 공유 경제의 새로운 표준을 정의합니다.
+                </div>
+            </div>
+            <div class="image-container ani-target post-img">
+                <div class="image-placeholder-text">📷 [01. 총학생회 업무 협약 비주얼 및 플랫폼 대표 대시보드 사진 자리]</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Paragraph 02 (좌우 엇갈린 스플릿 레이아웃) -->
+    <section class="apple-section">
+        <div class="layout-split">
+            <div class="text-content ani-target cube-l">
+                <div class="section-num">02</div>
+                <h2>더 이상의 헛걸음은 없다.<br>칼같은 정보 시각화.</h2>
+                <h3>단과대별 커스텀 필터 & 3중 동기화 엔진</h3>
+                <p>방대한 캠퍼스 자산을 인문대, 공대 등 단과대별 필터링을 통해 단 한 번의 터치로 쉽게 조회합니다.</p>
+                <p>장소와 운영 시간은 물론, 눈앞에서 정밀하게 변하는 <strong>실시간 재고 트래킹</strong> 스트리밍을 구현하여 문 앞에서의 허탕을 원천 차단합니다.</p>
+            </div>
+            <div class="image-container ani-target cube-r">
+                <div class="image-placeholder-text">📷 [02. 단과대별 물품 리스트 및 실시간 재고 UI 스크린샷 자리]</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Paragraph 03 (상단 스펙 헤드 + 하단 정보 바 레이아웃) -->
+    <section class="apple-section">
+        <div class="layout-spec-top">
+            <div class="main-block ani-target spec-main">
+                <div class="text-content">
+                    <div class="section-num">03</div>
+                    <h2>학우와 학우를 잇다,<br>P2P 캠퍼스 대여 네트워크.</h2>
+                    <h3>캠퍼스 전체를 유연한 공유 마켓플레이스로 확장</h3>
+                    <p>시험 기간의 전공 서적부터 급한 보조배터리까지, 근처 학우에게 직접 대여를 요청하고 합리적인 대여금을 직접 제시합니다.</p>
+                </div>
+                <div class="image-container">
+                    <div class="image-placeholder-text">📷 [03. P2P 대여 피드 및 오픈 마켓플레이스 매핑 UI 사진 자리]</div>
+                </div>
+            </div>
+            <div class="bottom-bar ani-target spec-bar">
+                <div class="bar-col">
+                    <strong>자원 선순환 생태계</strong>
+                    학생회 보유 물품의 한계를 뛰어넘어 학우 간 상호 호혜적인 공유 인프라를 구축했습니다.
+                </div>
+                <div class="bar-col">
+                    <strong>유연한 제시 옵션</strong>
+                    정형화된 가격 시스템을 탈피해 물품의 시급성과 가치에 따라 유동적인 거래가 가능합니다.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Paragraph 04 (비대칭 플로팅 콤팩트 레이아웃) -->
+    <section class="apple-section">
+        <div class="layout-floating">
+            <div class="image-container ani-target float-img">
+                <div class="image-placeholder-text">📷 [04. 인앱 실시간 웹 채팅 및 알림 UI 모바일 Mockup 사진 자리]</div>
+            </div>
+            <div class="text-content ani-target float-box">
+                <div class="section-num">04</div>
+                <h2>카카오톡 알림톡으로 이어지는<br>초고속 실시간 채팅.</h2>
+                <h3>웹에 접속해 있지 않아도 놓침 없는 소통 UX</h3>
+                <p>에브리타임 쪽지나 개인 연락처 교환 없이 플랫폼 내부에서 완벽하게 구동되는 웹 채팅 시스템을 지원합니다.</p>
+                <p>대화가 시작되거나 새로운 메시지가 도착하면 외부 API 연동을 통해 주머니 속 <strong>카카오 알림톡</strong>으로 즉각 전송되는 완벽한 소통 유기성을 구현했습니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Paragraph 05 (전면 히어로 카드 월 레이아웃) -->
+    <section class="apple-section">
+        <div class="layout-hero-card ani-target hero-wall">
+            <div class="text-content">
+                <div class="section-num">05</div>
+                <h2>신뢰의 기반,<br>완벽하게 안전한 학생증 인증.</h2>
+                <h3>어뷰징과 사기를 원천 차단하는 가장 품격 있는 방식</h3>
+                <p>학교 공식 API 및 고정밀 OCR 모듈을 연동하여 실제 가천대학교 재학생 인증이 완료된 유저만 활동할 수 있는 청정 플랫폼을 설계했습니다.</p>
+                <p>익명성 뒤에 숨은 분실이나 먹튀 걱정을 완전하게 해결한, 캠퍼스 전용 신뢰 네트워크 인프라를 고도화했습니다.</p>
+            </div>
+            <div class="image-container">
+                <div class="image-placeholder-text">📷 [05. OCR 학생증 인식 카메라 인터페이스 및 재재인증 보안 아키텍처 사진 자리]</div>
+            </div>
+        </div>
+    </section>
+</div>
+    <!-- 9. 양방향 스크롤 애니메이션 스크립트 -->
+    <script>
+        const observerOptions = {
+            root: null,
+            threshold: 0.12 
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.ani-target').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로켓 시스템 | Portfolio</title>
+    <link rel="stylesheet" href="style.css"> 
+    
+    <style>
+        /* 화면 전체의 기본 스크롤을 아예 차단합니다 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden; 
+            height: 100%;
+        }
+
+        /* --- 📌 네비게이션 고정 엔진 (스크롤 컨텍스트 외부 완벽 격리) --- */
+        .global-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 48px;
+            z-index: 9999; /* 최상위 레이어 보장 */
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-sizing: border-box;
+        }
+        
+        .selection-zone {
+            position: fixed;
+            top: 40px;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            z-index: 9998; /* 최상위 레이어 보장 */
+            background: rgba(22, 22, 23, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #333;
+            box-sizing: border-box;
+        }
+
+        /* --- 📌 본문 내용만 독립적으로 스크롤되는 독립 컨테이너 --- */
+        #scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            perspective: 1500px;
+            box-sizing: border-box;
+        }
+
+        /* 풀화면 섹션 틀 */
+        .apple-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+            position: relative;
+            /* 고정 내비게이션 영역(총 96px) 아래로 본문이 배치되도록 마진/패딩 조정 */
+            padding: 120px 10% 40px 10%; 
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* --- 폰트 및 공통 디자인 시스템 --- */
+        .section-num {
+            font-size: 18px;
+            font-weight: 600;
+            color: #30d158; 
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #86868b;
+            margin: 0 0 20px 0;
+            line-height: 1.4;
+        }
+        p {
+            font-size: 15px;
+            color: #e8e8ed;
+            line-height: 1.6;
+            margin: 0 0 12px 0;
+        }
+
+        /* 이미지 박스 기본 스타일 */
+        .image-container {
+            background: #1d1d1f;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #2d2d2f;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-placeholder-text {
+            color: #86868b;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* ==========================================================================
+           🎨 단락별 레이아웃 스타일
+           ========================================================================== */
+        .intro-section { flex-direction: column; text-align: center; }
+        .intro-tag { font-size: 14px; color: #86868b; letter-spacing: 2px; margin-bottom: 12px; }
+        .intro-title { font-size: 58px; font-weight: 700; line-height: 1.15; background: linear-gradient(180deg, #fff 50%, #86868b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .layout-vertical-asym { display: flex; width: 100%; max-width: 1100px; align-items: stretch; gap: 50px; }
+        .layout-vertical-asym .text-content { flex: 1.1; display: flex; flex-direction: column; justify-content: center; }
+        .layout-vertical-asym .image-container { flex: 0.9; height: 500px; }
+
+        .layout-sensor-grid { display: flex; flex-direction: column; width: 100%; max-width: 1150px; }
+        .layout-sensor-grid .grid-wrapper { display: flex; gap: 24px; margin-top: 30px; }
+        .layout-sensor-grid .sensor-card { flex: 1; background: #0d0d0e; border: 1px solid #222; border-radius: 16px; padding: 30px 24px; border-top: 3px solid #30d158; }
+        .layout-sensor-grid .sensor-card h4 { font-size: 18px; margin: 0 0 10px 0; color: #fff; }
+        .layout-sensor-grid .sensor-card p { font-size: 14px; color: #86868b; margin: 0; }
+
+        .layout-apogee-wide { display: flex; flex-direction: column; width: 100%; max-width: 1200px; align-items: center; }
+        .layout-apogee-wide .image-container { width: 100%; height: 380px; margin: 25px 0; }
+        .layout-apogee-wide .bottom-summary { display: flex; width: 100%; gap: 60px; text-align: left; }
+        .layout-apogee-wide .summary-left { flex: 1; }
+        .layout-apogee-wide .summary-right { flex: 1; background: #0c0c0d; padding: 20px; border-radius: 14px; border: 1px solid #1c1c1e; }
+
+        .layout-dark-shell { display: flex; width: 100%; max-width: 1050px; background: linear-gradient(135deg, #0e0e10 0%, #050505 100%); border: 1px solid #232327; border-radius: 24px; padding: 40px; align-items: center; gap: 50px; }
+        .layout-dark-shell .image-container { flex: 1.2; height: 340px; }
+        .layout-dark-shell .text-content { flex: 1; }
+
+        .layout-minimal-stack { display: flex; flex-direction: column; width: 100%; max-width: 1000px; text-align: center; align-items: center; }
+        .layout-minimal-stack .image-container { width: 80%; height: 320px; margin-top: 35px; transform: rotate(-0.5deg); }
+
+        /* ==========================================================================
+           ✨ 스크롤 애니메이션 엔진 모션
+           ========================================================================== */
+        .ani-target {
+            opacity: 0;
+            transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), filter 1.3s ease;
+            will-change: transform, opacity, filter;
+        }
+
+        .intro-ani { transform: scale(0.95) translateY(20px); }
+        .intro-ani.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+        .rocket-launch-txt { transform: translateY(60px); }
+        .rocket-launch-img { transform: translateY(120px) scaleY(1.1); filter: blur(10px); transition-delay: 0.1s; }
+        .rocket-launch-txt.visible, .rocket-launch-img.visible { opacity: 1; transform: none; filter: blur(0); }
+
+        .grid-head { transform: translateY(30px); }
+        .scard-1 { transform: translateX(-40px); transition-delay: 0.1s; }
+        .scard-2 { transform: translateY(40px); transition-delay: 0.2s; }
+        .scard-3 { transform: translateX(40px); transition-delay: 0.3s; }
+        .grid-head.visible, .scard-1.visible, .scard-2.visible, .scard-3.visible { opacity: 1; transform: none; }
+
+        .apogee-head { transform: translateY(20px); }
+        .apogee-window { transform: scaleX(0.85) translateZ(-150px); filter: blur(15px); transition-delay: 0.15s; }
+        .apogee-summary { transform: translateY(30px); transition-delay: 0.3s; }
+        .apogee-head.visible, .apogee-window.visible, .apogee-summary.visible { opacity: 1; transform: none; filter: blur(0); }
+
+        .shell-box { transform: rotateY(-18deg) scale(0.94) translateZ(-60px); }
+        .shell-box.visible { opacity: 1; transform: none; }
+
+        .stack-head { transform: translateY(20px); }
+        .stack-img { transform: translateY(50px) scale(0.97); transition-delay: 0.15s; }
+        .stack-head.visible, .stack-img.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Global Navigation (독립 고정 레이어) -->
+    <nav class="global-nav">
+        <div class="global-nav-container">
+            <a class="logo" href="index.html">YeonSeo Park</a>
+            <ul class="global-nav-links">
+                <li><a href="mailto:your-email@gmail.com">Email</a></li>
+                <li><a href="https://github.com" target="_blank">GitHub</a></li>
+                <li><a href="https://velog.io" target="_blank">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 2. Project Sub Navigation (독립 고정 레이어) -->
+    <div class="selection-zone">
+        <div class="selector-container">
+            <a href="baram.html" class="select-link">바람</a>
+            <a href="pagether.html" class="select-link">페이지더</a>
+            <a href="cookiemoa.html" class="select-link">쿠키모아</a>
+            <a href="rocket.html" class="select-link active">로켓동아리</a>
+        </div>
+    </div>
+
+    <!-- 📌 본문 스냅 스크롤은 이 내부에서만 처리되어 상단 네비게이션에 영향을 주지 않습니다 -->
+    <div id="scroll-container">
+
+        <!-- 3. Intro Title Section -->
+        <section class="apple-section intro-section">
+            <div class="intro-tag ani-target intro-ani">Embedded Avionics System</div>
+            <h1 class="intro-title ani-target intro-ani" style="transition-delay: 0.1s;">0.001초의 오차도 허용하지 않는,<br>하늘 위의 임베디드. ROCKET SYSTEM.</h1>
+        </section>
+
+        <!-- 4. Paragraph 01 -->
+        <section class="apple-section">
+            <div class="layout-vertical-asym">
+                <div class="text-content ani-target rocket-launch-txt">
+                    <div class="section-num">01</div>
+                    <h2>코드가 물리적 실체가 되는 순간.</h2>
+                    <h3>대기권을 향한 집념과 극한 환경으로의 도전</h3>
+                    <p>모니터 속 에러로 끝나지 않는, 시속 수백 킬로미터 로켓 위에서의 버그는 기체의 파괴를 의미합니다.</p>
+                    <p>전국 항공우주 경진대회 본선 진출을 목표로, 중력과 기압의 한계를 극복하며 물리적 메커니즘을 완벽하게 통제하는 실시간 자동 제어 시스템을 구축했습니다.</p>
+                </div>
+                <div class="image-container ani-target rocket-launch-img">
+                    <div class="image-placeholder-text">📷 [01. 발사대 위에 대기 중인 로켓 기체 사진 자리]</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Paragraph 02 -->
+        <section class="apple-section">
+            <div class="layout-sensor-grid">
+                <div class="ani-target grid-head">
+                    <div class="section-num">02</div>
+                    <h2>라즈베리 파이를 축으로 한 센서 아키텍처.</h2>
+                    <h3>우주를 향해 실시간으로 데이터를 파싱하는 세 개의 눈</h3>
+                </div>
+                <div class="grid-wrapper">
+                    <div class="sensor-card ani-target scard-1">
+                        <h4>GPS 추적</h4>
+                        <p>광활한 하늘 위에서 기체의 위도와 경도 좌표 정보를 실시간 동기화 인터페이스로 추적합니다.</p>
+                    </div>
+                    <div class="sensor-card ani-target scard-2">
+                        <h4>BMP 기압계</h4>
+                        <p>주변 기압 변화를 초당 수십 번 파싱하여 현재 정밀 고도를 오차 없이 실시간 계산합니다.</p>
+                    </div>
+                    <div class="sensor-card ani-target scard-3">
+                        <h4>IMU 관성 측정</h4>
+                        <p>기체의 3축 기울기, 가속도, 회전 속도를 입체적으로 감지해 비행 궤적 노이즈를 제어합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Paragraph 03 -->
+        <section class="apple-section">
+            <div class="layout-apogee-wide">
+                <div class="ani-target apogee-head">
+                    <div class="section-num">03</div>
+                    <h2>최고점에서 가동되는 자동 사출 시스템.</h2>
+                    <h3>원지점(Apogee) 임계값을 칼같이 포착하는 안전 메커니즘</h3>
+                </div>
+                <div class="image-container ani-target apogee-window">
+                    <div class="image-placeholder-text">📷 [03. Avionics Bay 내부 하드웨어 배선 기구부 사진 자리]</div>
+                </div>
+                <div class="bottom-summary ani-target apogee-summary">
+                    <div class="summary-left">
+                        <p>로켓이 추진력을 다하고 공중에 멈추는 정점의 순간, BMP 기압 데이터와 IMU 가속도 벡터를 실시간 결합 분석하여 하강 전환점을 정밀 감지합니다.</p>
+                    </div>
+                    <div class="summary-right">
+                        <p style="font-size: 14px; margin: 0; color: #86868b;">조건 충족 즉시 물리적 서보모터를 작동시켜 낙하산을 안전하게 사출하는 0.001초 제어 알고리즘을 필드 테스트로 증명했습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Paragraph 04 -->
+        <section class="apple-section">
+            <div class="layout-dark-shell ani-target shell-box">
+                <div class="image-container">
+                    <div class="image-placeholder-text">📷 [04. 항공우주 경진대회 현장 발사 순간 사진 자리]</div>
+                </div>
+                <div class="text-content">
+                    <div class="section-num">04</div>
+                    <h2>가혹한 실제 필드,<br>경진대회라는 증명의 장.</h2>
+                    <h3>자연의 모든 변수와 노이즈를 물리적으로 돌파하다</h3>
+                    <p>발사 시 발생하는 거대한 진동과 충격을 견디기 위해 회로 노이즈를 필터링하고 배선 내구성을 높이는 납땜 공정까지 수작업으로 마쳤습니다.</p>
+                    <p>실제 대회 현장의 압박 속에서 점화, 발사, 원지점 사출, 회수까지 단 한 번의 에러 없이 전 과정을 제어하며 시스템 안정성을 완벽히 입증했습니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Paragraph 05 -->
+        <section class="apple-section">
+            <div class="layout-minimal-stack">
+                <div class="ani-target stack-head">
+                    <div class="section-num">05</div>
+                    <h2>하드웨어와 소프트웨어의 완벽한 융합.</h2>
+                    <h3>"상상을 현실의 물리적 궤도로 쏘아 올리다."</h3>
+                    <p style="color: #86868b; max-width: 600px; margin-top: 15px;">제한된 임베디드 자원 속에서 최적의 퍼포먼스를 끌어내고 가혹한 환경을 극복한 경험을 기반으로, 모니터 안의 코드를 넘어 세상을 직접 움직이는 유일무이한 가치를 증명합니다.</p>
+                </div>
+                <div class="image-container ani-target stack-img">
+                    <div class="image-placeholder-text">📷 [05. 최종 발사 성공 후 로켓 궤적 시각화 비주얼 사진 자리]</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 9. 양방향 스크롤 애니메이션 스크립트 (관찰 대상을 컨테이너의 스크롤로 동기화) -->
+    <script>
+        const observerOptions = {
+            root: document.getElementById('scroll-container'), /* 스크롤 기준점을 독립 컨테이너로 바인딩 */
+            threshold: 0.12 
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.ani-target').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
