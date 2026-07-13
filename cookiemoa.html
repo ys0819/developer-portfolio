@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>쿠키모아 | Portfolio</title>
-    <link rel="stylesheet" href="style.css"> 
-    
+    <title>쿠키모아 | Unexpected Structure</title>
+    <link rel="stylesheet" href="style.css">
+
     <style>
         html, body {
             margin: 0;
@@ -13,235 +13,601 @@
             background-color: #000000;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow: hidden; 
+            overflow: hidden;
             height: 100%;
         }
 
+        /*
+           ===========================================================================
+           상단 네비게이션바 2개: 제공된 원본과 동일하게 유지
+           ===========================================================================
+        */
         .global-nav {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 48px;
-            z-index: 9999; /* 최상위 레이어 보장 */
+            z-index: 9999;
             background: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             box-sizing: border-box;
         }
-        
+
         .selection-zone {
             position: fixed;
-            top: 40px;
+            top: 40px; /* global-nav 아래 */
             left: 0;
             width: 100%;
             height: 65px;
-            z-index: 9998; /* 최상위 레이어 보장 */
+            z-index: 9998;
             background: rgba(22, 22, 23, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-bottom: 1px solid #333;
             box-sizing: border-box;
         }
+
+        /*
+           네비게이션 내부(.global-nav-container, .selector-container, .select-link 등)는
+           기존 style.css를 그대로 사용합니다. 이 파일에서는 덮어쓰지 않습니다.
+        */
+
+        /*
+           ===========================================================================
+           본문: 사진 없이 텍스트와 선만으로 만드는 비정형 구조
+           ===========================================================================
+        */
+        :root {
+            --orange: #ff9f0a;
+            --gray: #86868b;
+            --line: rgba(255,255,255,0.18);
+            --nav-height: 105px;
+        }
+
         #scroll-container {
-            height: 100vh;
-            overflow-y: scroll;
+            position: fixed;
+            top: var(--nav-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: auto;
+            overflow-y: auto;
+            overflow-x: hidden;
             scroll-snap-type: y mandatory;
             scroll-behavior: smooth;
-            perspective: 1500px;
             box-sizing: border-box;
+            scrollbar-width: none;
+            overscroll-behavior-y: contain;
         }
+        #scroll-container::-webkit-scrollbar { display: none; }
 
-        /* 기본 풀화면 섹션 틀 */
-        .apple-section {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .scene {
+            position: relative;
+            width: 100%;
+            min-height: 100%;
+            height: 100%;
             scroll-snap-align: start;
-            position: relative;
-            /* 고정 내비게이션 영역(총 96px) 아래로 본문이 배치되도록 마진/패딩 조정 */
-            padding: 120px 10% 40px 10%; 
+            scroll-snap-stop: always;
+            overflow: hidden;
             box-sizing: border-box;
-            overflow: hidden;
+            isolation: isolate;
         }
 
-        /* --- 폰트 및 공통 디자인 시스템 --- */
-        .section-num {
-            font-size: 18px;
-            font-weight: 600;
-            color: #ff9f0a; /* 쿠키모아의 따뜻한 카페 오렌지 컬러 고유 아이덴티티 */
-            margin-bottom: 8px;
-            letter-spacing: 1px;
+        .scene::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), rgba(255,159,10,0.08), transparent 34%);
+            z-index: -3;
         }
-        h2 {
-            font-size: 42px;
+
+        .eyebrow {
+            color: var(--orange);
+            font-size: 12px;
             font-weight: 700;
-            margin: 0 0 15px 0;
-            line-height: 1.2;
-            letter-spacing: -0.5px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
         }
+
+        .display {
+            margin: 0;
+            font-size: clamp(52px, 9vw, 150px);
+            line-height: 0.88;
+            letter-spacing: -0.065em;
+            font-weight: 850;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: clamp(42px, 6vw, 94px);
+            line-height: 0.94;
+            letter-spacing: -0.055em;
+        }
+
         h3 {
-            font-size: 20px;
-            font-weight: 600;
-            color: #86868b;
-            margin: 0 0 20px 0;
-            line-height: 1.4;
+            margin: 0;
+            font-size: clamp(18px, 2vw, 28px);
+            line-height: 1.25;
+            color: var(--gray);
         }
+
         p {
+            margin: 0;
             font-size: 15px;
-            color: #e8e8ed;
-            line-height: 1.6;
-            margin: 0 0 12px 0;
+            line-height: 1.8;
+            color: #d7d7db;
+            word-break: keep-all;
         }
 
-        /* 기본 공통 이미지 박스 스타일 */
-        .image-container {
-            background: #1d1d1f;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid #2d2d2f;
-            overflow: hidden;
+        .ghost-number {
+            position: absolute;
+            font-size: clamp(180px, 38vw, 620px);
+            font-weight: 900;
+            line-height: 0.72;
+            letter-spacing: -0.12em;
+            color: rgba(255,159,10,0.055);
+            user-select: none;
+            z-index: -2;
+        }
+
+        .rule {
+            height: 1px;
+            background: var(--line);
+            transform-origin: left;
+        }
+
+        .vertical-word {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            letter-spacing: 0.3em;
+            color: rgba(255,255,255,0.38);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        /* 00 — 인트로: 제목이 화면을 가로지르고 보조 문장은 수직으로 배치 */
+        .scene-intro {
+            --light-x: 78%;
+            --light-y: 26%;
+            padding: 7vh 5vw 5vh;
+        }
+        .scene-intro .intro-index {
+            position: absolute;
+            top: 5vh;
+            right: 5vw;
+            font-size: 12px;
+            color: var(--gray);
+        }
+        .scene-intro .intro-title {
+            position: absolute;
+            left: -1vw;
+            top: 16vh;
+            width: 106vw;
+            transform: rotate(-4.5deg);
+        }
+        .scene-intro .intro-title span {
+            display: block;
+        }
+        .scene-intro .intro-title span:nth-child(2) {
+            margin-left: 18vw;
+            color: var(--orange);
+        }
+        .scene-intro .intro-title span:nth-child(3) {
+            margin-left: 5vw;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.75);
+            color: transparent;
+        }
+        .scene-intro .intro-copy {
+            position: absolute;
+            right: 7vw;
+            bottom: 9vh;
+            width: min(340px, 34vw);
+        }
+        .scene-intro .vertical-word {
+            position: absolute;
+            left: 3vw;
+            bottom: 7vh;
+        }
+        .scene-intro .cut-line {
+            position: absolute;
+            width: 44vw;
+            right: -8vw;
+            top: 59%;
+            transform: rotate(18deg);
+        }
+
+        /* 01 — 쿠폰 문제: 하나의 문장을 네 모서리로 찢어놓은 구조 */
+        .scene-problem {
+            --light-x: 20%;
+            --light-y: 72%;
+        }
+        .scene-problem .ghost-number { left: -7vw; bottom: -5vh; }
+        .problem-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        .problem-cell {
             position: relative;
+            padding: 5vw;
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            box-sizing: border-box;
         }
-        .image-placeholder-text {
-            color: #86868b;
-            font-size: 13px;
-            text-align: center;
-            padding: 20px;
-        }
-
-        /* ==========================================================================
-           🎨 단락별 완전히 새로운 5가지 레이아웃 (쿠키모아 전용)
-           ========================================================================== */
-
-        /* [00. 인트로] */
-        .intro-section { flex-direction: column; text-align: center; }
-        .intro-tag { font-size: 14px; color: #86868b; letter-spacing: 2px; margin-bottom: 12px; }
-        .intro-title { font-size: 58px; font-weight: 700; line-height: 1.15; background: linear-gradient(180deg, #fff 50%, #86868b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-        /* [01. 단락 Layout: 대형 헤드라인 언더 픽처형] */
-        .layout-headline-top {
+        .problem-cell:nth-child(2n) { border-right: 0; }
+        .problem-cell:nth-child(n+3) { border-bottom: 0; }
+        .problem-a h2 { max-width: 720px; }
+        .problem-b {
             display: flex;
-            flex-direction: column;
-            width: 100%;
-            max-width: 1100px;
+            align-items: flex-end;
+            justify-content: flex-end;
+            text-align: right;
         }
-        .layout-headline-top .content-box {
+        .problem-b h3 { max-width: 360px; }
+        .problem-c {
             display: flex;
-            gap: 50px;
-            align-items: center;
-            margin-top: 25px;
-        }
-        .layout-headline-top .content-box .image-container { flex: 1.4; height: 380px; }
-        .layout-headline-top .content-box .text-content { flex: 1; }
-
-        /* [02. 단락 Layout: 3열 다이내믹 정보 분할형 (듀얼 월)] */
-        .layout-dual-wall {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            max-width: 1150px;
-        }
-        .layout-dual-wall .panel-grid {
-            display: flex;
-            gap: 30px;
-            margin-top: 30px;
-            height: 360px;
-        }
-        .layout-dual-wall .panel-box {
-            flex: 1;
-            background: #0d0d0e;
-            border: 1px solid #222;
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .layout-dual-wall .panel-box .image-container { height: 160px; margin-top: 15px; }
-
-        /* [03. 단락 Layout: 와이드 매거진 포커스형] */
-        .layout-magazine-wide {
-            display: flex;
-            width: 100%;
-            max-width: 1100px;
-            gap: 50px;
             align-items: flex-end;
         }
-        .layout-magazine-wide .text-content { flex: 0.9; margin-bottom: 20px; }
-        .layout-magazine-wide .image-container { flex: 1.3; height: 480px; }
-
-        /* [04. 단락 Layout: 데스크톱 어드민 오버레이 카드] */
-        .layout-admin-card {
-            display: flex;
-            width: 100%;
-            max-width: 1100px;
-            background: #09090b;
-            border: 1px solid #1c1c1e;
-            border-radius: 28px;
-            padding: 45px;
-            align-items: center;
-            gap: 40px;
+        .problem-c p { max-width: 410px; }
+        .problem-d {
+            display: grid;
+            place-items: center;
         }
-        .layout-admin-card .text-content { flex: 1; }
-        .layout-admin-card .image-container { flex: 1.4; height: 350px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        .problem-d .statement {
+            font-size: clamp(38px, 5vw, 78px);
+            font-weight: 800;
+            line-height: 0.95;
+            transform: rotate(7deg);
+            color: var(--orange);
+        }
 
-        /* [05. 단락 Layout: 파이널 센트럴 시네마 뷰] */
-        .layout-center-outro {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            max-width: 900px;
+        /* 02 — 듀얼 모드: 두 세계를 양옆이 아니라 대각선으로 충돌 */
+        .scene-dual {
+            --light-x: 54%;
+            --light-y: 50%;
+        }
+        .scene-dual::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: -25%;
+            width: 1px;
+            height: 150%;
+            background: var(--line);
+            transform: rotate(24deg);
+            z-index: -1;
+        }
+        .dual-title {
+            position: absolute;
+            top: 6vh;
+            left: 5vw;
+            width: 72vw;
+        }
+        .dual-title h2 span { color: var(--orange); }
+        .mode {
+            position: absolute;
+            width: min(430px, 37vw);
+        }
+        .mode-user {
+            left: 8vw;
+            bottom: 9vh;
+            transform: rotate(-7deg);
+        }
+        .mode-owner {
+            right: 7vw;
+            top: 32vh;
+            transform: rotate(5deg);
+            text-align: right;
+        }
+        .mode-label {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 10px;
+            border: 1px solid var(--orange);
+            color: var(--orange);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+        }
+        .mode h3 { margin-bottom: 14px; color: #fff; }
+        .dual-center {
+            position: absolute;
+            left: 50%;
+            top: 58%;
+            transform: translate(-50%, -50%) rotate(-24deg);
+            font-size: clamp(100px, 17vw, 270px);
+            font-weight: 900;
+            color: rgba(255,255,255,0.045);
+            white-space: nowrap;
+        }
+
+        /* 03 — AI 리뷰: 문장들이 검색 결과처럼 쌓이지 않고 궤도를 돎 */
+        .scene-ai {
+            --light-x: 50%;
+            --light-y: 50%;
+        }
+        .scene-ai .ghost-number { top: 3vh; right: -7vw; }
+        .ai-core {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            width: min(520px, 46vw);
+            transform: translate(-50%, -50%);
             text-align: center;
+        }
+        .ai-core h2 { font-size: clamp(44px, 6.3vw, 100px); }
+        .ai-core h3 { margin-top: 24px; }
+        .ai-core p { max-width: 500px; margin: 24px auto 0; }
+        .orbit {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) rotate(var(--r));
+        }
+        .orbit-1 { width: 74vw; height: 34vh; --r: -7deg; }
+        .orbit-2 { width: 55vw; height: 60vh; --r: 18deg; }
+        .token {
+            position: absolute;
+            padding: 8px 11px;
+            border: 1px solid rgba(255,159,10,0.55);
+            background: #000;
+            color: var(--orange);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+        }
+        .token-a { left: 7vw; top: 18vh; transform: rotate(-10deg); }
+        .token-b { right: 10vw; top: 22vh; transform: rotate(8deg); }
+        .token-c { left: 14vw; bottom: 13vh; transform: rotate(5deg); }
+        .token-d { right: 6vw; bottom: 16vh; transform: rotate(-8deg); }
+
+        /* 04 — 백오피스: 표처럼 보이지만 실제로는 문장이 계단식으로 내려감 */
+        .scene-admin {
+            --light-x: 82%;
+            --light-y: 18%;
+            padding: 5vh 5vw;
+        }
+        .admin-heading {
+            position: absolute;
+            top: 5vh;
+            right: 5vw;
+            width: min(820px, 70vw);
+            text-align: right;
+        }
+        .admin-heading h2 span {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.7);
+            color: transparent;
+        }
+        .admin-stairs {
+            position: absolute;
+            left: 5vw;
+            bottom: 6vh;
+            width: 86vw;
+        }
+        .step {
+            display: grid;
+            grid-template-columns: 90px minmax(180px, 320px) 1fr;
+            gap: 24px;
             align-items: center;
+            min-height: 88px;
+            border-top: 1px solid var(--line);
+            padding: 0 18px;
+            box-sizing: border-box;
+            width: var(--w);
+            margin-left: var(--m);
+            transform: skewX(var(--skew));
         }
-        .layout-center-outro .image-container { width: 100%; height: 300px; margin-top: 35px; }
+        .step:last-child { border-bottom: 1px solid var(--line); }
+        .step-num { color: var(--orange); font-size: 12px; letter-spacing: 0.15em; }
+        .step strong { font-size: clamp(17px, 2vw, 25px); }
+        .step p { color: var(--gray); }
+        .step-1 { --w: 68%; --m: 0%; --skew: -5deg; }
+        .step-2 { --w: 76%; --m: 8%; --skew: 4deg; }
+        .step-3 { --w: 84%; --m: 16%; --skew: -3deg; }
+        .step-4 { --w: 92%; --m: 4%; --skew: 2deg; }
 
-        /* ==========================================================================
-           ✨ 스크롤 인터랙션 3D 애니메이션 엔진
-           ========================================================================== */
-        .ani-target {
+        /* 05 — 엔딩: 중앙 정렬 대신 원형 문장 + 가로 슬로건 */
+        .scene-outro {
+            --light-x: 50%;
+            --light-y: 50%;
+            display: grid;
+            place-items: center;
+        }
+        .outro-ring {
+            width: min(55vw, 680px);
+            aspect-ratio: 1;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+        .outro-ring::before,
+        .outro-ring::after {
+            content: "";
+            position: absolute;
+            background: var(--line);
+        }
+        .outro-ring::before { width: 130%; height: 1px; }
+        .outro-ring::after { height: 130%; width: 1px; }
+        .outro-center {
+            width: 145%;
+            text-align: center;
+            z-index: 2;
+        }
+        .outro-center h2 { font-size: clamp(46px, 8vw, 132px); }
+        .outro-center h2 span { color: var(--orange); }
+        .outro-center p {
+            max-width: 510px;
+            margin: 28px auto 0;
+        }
+        .outro-quote {
+            position: absolute;
+            left: 4vw;
+            top: 8vh;
+            width: min(300px, 28vw);
+            font-size: 14px;
+            color: var(--gray);
+        }
+        .outro-end {
+            position: absolute;
+            right: 4vw;
+            bottom: 6vh;
+            color: var(--orange);
+            font-size: 12px;
+            letter-spacing: 0.18em;
+        }
+
+        /* 등장 애니메이션 */
+        .reveal {
             opacity: 0;
-            transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), filter 1.3s ease;
-            will-change: transform, opacity, filter;
+            transition:
+                opacity 0.8s ease,
+                transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1s ease;
+            will-change: opacity, transform, filter;
+        }
+        .from-left { transform: translateX(-110px) rotate(-5deg); }
+        .from-right { transform: translateX(110px) rotate(5deg); }
+        .from-up { transform: translateY(-100px); }
+        .from-down { transform: translateY(100px); }
+        .from-depth { transform: scale(0.65) rotate(10deg); filter: blur(18px); }
+        .visible { opacity: 1; transform: none; filter: blur(0); }
+
+        @media (max-width: 768px) {
+            :root { --nav-height: 105px; }
+
+
+            .scene { min-height: 100%; height: 100%; }
+            .scene-intro { padding: 5vh 18px; }
+            .scene-intro .intro-title {
+                top: 15vh;
+                left: -5vw;
+                width: 115vw;
+            }
+            .scene-intro .intro-title span:nth-child(2) { margin-left: 8vw; }
+            .scene-intro .intro-copy {
+                right: 18px;
+                bottom: 7vh;
+                width: 76vw;
+            }
+            .scene-intro .vertical-word { display: none; }
+
+            .problem-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+            .problem-cell {
+                padding: 24px 20px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line) !important;
+            }
+            .problem-cell:last-child { border-bottom: 0 !important; }
+            .problem-b { justify-content: flex-start; text-align: left; }
+            .problem-d { justify-items: end; }
+            .problem-d .statement { font-size: 42px; }
+
+            .dual-title { top: 4vh; left: 20px; width: calc(100% - 40px); }
+            .mode { width: 76vw; }
+            .mode-user { left: 22px; bottom: 8vh; }
+            .mode-owner { right: 22px; top: 34vh; }
+            .dual-center { font-size: 110px; }
+
+            .ai-core { width: 78vw; }
+            .orbit-1 { width: 116vw; }
+            .orbit-2 { width: 80vw; height: 66vh; }
+            .token-a { left: 12px; top: 15vh; }
+            .token-b { right: 12px; top: 21vh; }
+            .token-c { left: 20px; bottom: 10vh; }
+            .token-d { right: 10px; bottom: 16vh; }
+
+            .admin-heading { top: 4vh; right: 20px; width: calc(100% - 40px); }
+            .admin-stairs { left: 0; width: 100%; bottom: 4vh; }
+            .step {
+                width: calc(100% - var(--mobile-m));
+                margin-left: var(--mobile-m);
+                grid-template-columns: 46px 1fr;
+                gap: 10px;
+                min-height: 92px;
+                padding: 0 14px;
+            }
+            .step p { display: none; }
+            .step-1 { --mobile-m: 0px; }
+            .step-2 { --mobile-m: 18px; }
+            .step-3 { --mobile-m: 36px; }
+            .step-4 { --mobile-m: 10px; }
+
+            .outro-ring { width: 74vw; }
+            .outro-center { width: 128%; }
+            .outro-quote { left: 20px; top: 5vh; width: 70vw; }
+            .outro-end { right: 20px; }
         }
 
-        /* 00. 인트로 모션 */
-        .intro-ani { transform: scale(0.95) translateY(20px); }
-        .intro-ani.visible { opacity: 1; transform: scale(1) translateY(0); }
 
-        /* 01. 단락: 깊이감 있는 팝업 플립 */
-        .head-pop { transform: translateY(40px) translateZ(-60px); }
-        .box-pop { transform: rotateX(15deg) translateY(60px); transition-delay: 0.15s; }
-        .head-pop.visible, .box-pop.visible { opacity: 1; transform: none; }
+        /* 낮은 노트북 화면에서 텍스트가 잘리지 않도록 높이 기준 보정 */
+        @media (max-height: 760px) and (min-width: 769px) {
+            .display { font-size: clamp(46px, 7.2vw, 108px); }
+            h2 { font-size: clamp(34px, 4.8vw, 70px); }
+            h3 { font-size: clamp(16px, 1.7vw, 23px); }
+            p { font-size: 14px; line-height: 1.6; }
 
-        /* 02. 단락: 순차적으로 차오르는 스택 카드 효과 */
-        .wall-head { transform: translateY(30px); }
-        .card-1 { transform: translateY(60px) rotateY(-10deg); transition-delay: 0.1s; }
-        .card-2 { transform: translateY(60px) rotateY(10deg); transition-delay: 0.25s; }
-        .wall-head.visible, .card-1.visible, .card-2.visible { opacity: 1; transform: none; }
+            .scene-intro .intro-title { top: 11vh; }
+            .scene-intro .intro-copy { bottom: 5vh; }
+            .dual-title { top: 3vh; }
+            .mode-user { bottom: 5vh; }
+            .mode-owner { top: 27vh; }
+            .ai-core { top: 50%; }
+            .ai-core h3 { margin-top: 14px; }
+            .ai-core p { margin-top: 14px; }
+            .admin-heading { top: 3vh; }
+            .admin-stairs { bottom: 2vh; }
+            .step { min-height: 68px; }
+            .outro-quote { top: 4vh; }
+            .outro-end { bottom: 3vh; }
+        }
 
-        /* 03. 단락: 좌측 텍스트와 우측 프레임의 공간적 교차 */
-        .mag-txt { transform: translateX(-40px); }
-        .mag-img { transform: scale(0.92) translateZ(-100px); filter: blur(8px); transition-delay: 0.2s; }
-        .mag-txt.visible, .mag-img.visible { opacity: 1; transform: none; filter: blur(0); }
+        /* 아주 좁은 모바일에서는 한 화면에 억지로 가두지 않고 내부 스크롤 허용 */
+        @media (max-width: 480px) {
+            :root { --nav-height: 105px; }
+            #scroll-container { scroll-snap-type: y proximity; }
+            .scene {
+                min-height: 100%;
+                height: auto;
+                padding-bottom: 28px;
+            }
+            .scene-intro,
+            .scene-dual,
+            .scene-ai,
+            .scene-admin,
+            .scene-outro { min-height: 720px; }
+            .scene-problem { min-height: 760px; }
+            .display { font-size: clamp(42px, 15vw, 68px); }
+            h2 { font-size: clamp(34px, 11vw, 54px); }
+            .scene-intro .intro-title { top: 110px; }
+            .scene-intro .intro-copy { bottom: 54px; width: calc(100% - 40px); }
+            .mode { width: calc(100% - 44px); }
+            .mode-owner { top: 300px; }
+            .mode-user { bottom: 54px; }
+            .ai-core { width: calc(100% - 44px); }
+            .admin-heading { position: relative; top: 28px; right: auto; margin-left: 20px; }
+            .admin-stairs { bottom: 30px; }
+            .outro-ring { width: 78vw; }
+        }
 
-        /* 04. 단락: 문이 열리듯 회전하는 3D 사이드 플립 */
-        .admin-wall { transform: rotateX(10deg) scale(0.95) translateZ(-50px); }
-        .admin-wall.visible { opacity: 1; transform: none; }
-
-        /* 05. 단락: 중앙으로 수렴하는 시네마틱 스케일 업 */
-        .outro-head { transform: translateY(20px); }
-        .outro-img { transform: scale(0.85); filter: blur(5px); transition-delay: 0.15s; }
-        .outro-head.visible, .outro-img.visible { opacity: 1; transform: none; filter: blur(0); }
+        @media (prefers-reduced-motion: reduce) {
+            #scroll-container { scroll-behavior: auto; }
+            .reveal { transition: none; opacity: 1; transform: none; filter: none; }
+        }
     </style>
 </head>
 <body>
 
-    <!-- 1. Global Navigation -->
+    <!-- 1. Global Navigation (원본 유지) -->
     <nav class="global-nav">
         <div class="global-nav-container">
             <a class="logo" href="index.html">YeonSeo Park</a>
@@ -253,7 +619,7 @@
         </div>
     </nav>
 
-    <!-- 2. Project Sub Navigation -->
+    <!-- 2. Project Sub Navigation (원본 유지) -->
     <div class="selection-zone">
         <div class="selector-container">
             <a href="baram.html" class="select-link">바람</a>
@@ -262,132 +628,142 @@
             <a href="rocket.html" class="select-link">로켓동아리</a>
         </div>
     </div>
-<div id="scroll-container">
-    <!-- 3. Intro Title Section -->
-    <section class="apple-section intro-section">
-        <div class="intro-tag ani-target intro-ani">All-in-One Cafe Platform</div>
-        <h1 class="intro-title ani-target intro-ani" style="transition-delay: 0.1s;">종이 쿠폰을 넘어,<br>카페 탐색의 패러다임을 바꾸다. 쿠키모아.</h1>
-    </section>
 
-    <!-- 4. Paragraph 01 (대형 헤드라인 언더 픽처 레이아웃) -->
-    <section class="apple-section">
-        <div class="layout-headline-top">
-            <div class="ani-target head-pop">
-                <div class="section-num">01</div>
-                <h2>지갑 속 낡은 종이 쿠폰에 작별을 고하다.</h2>
-            </div>
-            <div class="content-box ani-target box-pop">
-                <div class="image-container">
-                    <div class="image-placeholder-text">📷 [01. 기존 종이 스탬프의 한계를 부수는 디지털 통합 메인 카드 UI 공간]</div>
-                </div>
-                <div class="text-content">
-                    <h3>잃어버리고 찢어지던 번거로움의 종식</h3>
-                    <p>정작 필요할 땐 두고 오던 아날로그 쿠폰의 한계를 단 한 장의 스마트폰 화면으로 완전히 통합합니다.</p>
-                    <p>소비자에겐 맞춤형 공간을 제안하고, 소상공인 사장님에겐 체계적인 정밀 고객 데이터를 확보해 주는 올인원 상생 인프라입니다.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    <main id="scroll-container">
+        <section class="scene scene-intro">
+            <span class="eyebrow reveal from-left">All-in-One Cafe Platform</span>
+            <span class="intro-index reveal from-right">PROJECT / 2026</span>
 
-    <!-- 5. Paragraph 02 (3열 다이내믹 정보 분할형 / 듀얼 월 레이아웃) -->
-    <section class="apple-section">
-        <div class="layout-dual-wall">
-            <div class="ani-target wall-head">
-                <div class="section-num">02</div>
-                <h2>하나의 앱, 두 개의 완벽하게 분리된 세계.</h2>
-                <h3>유기적인 복합 아키텍처로 구동되는 최적의 인터페이스</h3>
+            <h1 class="display intro-title reveal from-depth">
+                <span>종이 쿠폰을</span>
+                <span>넘어,</span>
+                <span>쿠키모아.</span>
+            </h1>
+
+            <div class="intro-copy reveal from-right">
+                <p>카페 탐색, 스탬프 적립, 사장님 운영 도구를 하나의 흐름으로 연결한 올인원 카페 플랫폼입니다.</p>
             </div>
-            <div class="panel-grid">
-                <div class="panel-box ani-target card-1">
-                    <div>
-                        <strong style="font-size: 18px; display: block; margin-bottom: 8px;">권한 감지 듀얼 모드</strong>
-                        <p style="font-size: 14px; color: #86868b;">로그인하는 순간 사장님 전용 대시보드와 일반 유저용 탐색 화면이 동적으로 즉시 교체됩니다.</p>
-                    </div>
-                    <div class="image-container">
-                        <div class="image-placeholder-text">📷 [02-A. 점주 모드 발급/통계 뷰]</div>
-                    </div>
+
+            <span class="vertical-word reveal from-down">scroll to break the layout</span>
+            <div class="rule cut-line reveal from-right"></div>
+        </section>
+
+        <section class="scene scene-problem">
+            <span class="ghost-number">01</span>
+            <div class="problem-grid">
+                <div class="problem-cell problem-a reveal from-left">
+                    <span class="eyebrow">The problem</span>
+                    <h2>지갑 속 낡은<br>종이 쿠폰.</h2>
                 </div>
-                <div class="panel-box ani-target card-2">
-                    <div>
-                        <strong style="font-size: 18px; display: block; margin-bottom: 8px;">고정밀 위치 기반 지도</strong>
-                        <p style="font-size: 14px; color: #86868b;">Geolocation API를 통해 내 좌표 중심의 제휴 카페 목록과 스탬프 적립 현황을 직관적으로 매핑합니다.</p>
-                    </div>
-                    <div class="image-container">
-                        <div class="image-placeholder-text">📷 [02-B. 유저 중심 주변 지도 뷰]</div>
-                    </div>
+                <div class="problem-cell problem-b reveal from-right">
+                    <h3>필요할 때 없고,<br>모았을 때는 잃어버린다.</h3>
+                </div>
+                <div class="problem-cell problem-c reveal from-up">
+                    <p>찢어지고 구겨지고, 어느 카페에서 받은 쿠폰인지조차 기억하기 어려운 아날로그 경험을 스마트폰 한 화면 안으로 통합했습니다.</p>
+                </div>
+                <div class="problem-cell problem-d reveal from-depth">
+                    <div class="statement">GOODBYE,<br>PAPER.</div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- 6. Paragraph 03 (와이드 매거진 포커스 레이아웃) -->
-    <section class="apple-section">
-        <div class="layout-magazine-wide">
-            <div class="text-content ani-target mag-txt">
-                <div class="section-num">03</div>
-                <h2>수백 개의 리뷰를 단 몇 개의 단어로.<br>AI 리뷰 서머리 엔진.</h2>
-                <h3>핵심 키워드 압축 필터링으로 완성하는 취향 큐레이션</h3>
-                <p>광고성 텍스트와 스크롤 압박에서 벗어나, 텍스트 마이닝 기술을 기반으로 카페의 진짜 본질만 날카롭게 추출합니다.</p>
-                <p>#조용한 #디저트맛집 등 정제된 태그를 선택하는 순간, 사용자가 원하는 완벽한 분위기의 공간을 알고리즘이 맵핑해 줍니다.</p>
+        <section class="scene scene-dual">
+            <div class="dual-title reveal from-left">
+                <span class="eyebrow">Dual Experience</span>
+                <h2>하나의 앱 안에서<br><span>두 세계가 충돌한다.</span></h2>
             </div>
-            <div class="image-container ani-target mag-img">
-                <div class="image-placeholder-text">📷 [03. 텍스트 마이닝 태그 시각화 및 AI 핵심 요약 요약창 레이아웃 스크린샷 자리]</div>
-            </div>
-        </div>
-    </section>
 
-    <!-- 7. Paragraph 04 (데스크톱 어드민 오버레이 카드 레이아웃) -->
-    <section class="apple-section">
-        <div class="layout-admin-card ani-target admin-wall">
-            <div class="text-content">
-                <div class="section-num">04</div>
-                <h2>웹과 앱을 넘나드는<br>견고한 백오피스 제어.</h2>
-                <h3>독립적 PC 웹 어드민을 통한 청정 생태계 수호</h3>
-                <p>비정상적인 경로로 스탬프를 가로채는 어뷰징 및 악성 사용자를 실시간 감지하여 원클릭으로 즉각 차단 시스템을 가동합니다.</p>
-                <p>총 발급 개수와 카페별 적립 트렌드까지 한눈에 관측할 수 있는 데이터 시각화 툴을 설계하여, 실제 비즈니스 운영에 특화된 완벽한 풀스택 솔루션을 완성했습니다.</p>
-            </div>
-            <div class="image-container">
-                <div class="image-placeholder-text">📷 [04. PC 웹 관리자 대시보드 및 어뷰징 유저 차단 콘솔 사진 자리]</div>
-            </div>
-        </div>
-    </section>
+            <div class="dual-center">USER × OWNER</div>
 
-    <!-- 8. Paragraph 05 (파이널 센트럴 시네마 뷰 레이아웃) -->
-    <section class="apple-section">
-        <div class="layout-center-outro">
-            <div class="ani-target outro-head">
-                <div class="section-num">05</div>
-                <h2>카페와 커피, 그리고 사람을 잇다.</h2>
-                <h3>"더 스마트하게 모으고, 더 완벽하게 머무르다."</h3>
-                <p style="color: #86868b; max-width: 600px; margin: 15px auto 0 auto;">쿠키모아는 숨겨진 골목길 카페들의 가치를 새로 발견하고, 사장님과 손님의 신뢰를 디지털로 유기적으로 연결하여 지역 소상공인의 생태계를 풍요롭게 전환합니다.</p>
-            </div>
-            <div class="image-container ani-target outro-img">
-                <div class="image-placeholder-text">📷 [05. 쿠키모아 브랜드 철학을 담은 시네마틱 전체 목업 피날레 사진 자리]</div>
-            </div>
-        </div>
-    </section>
-    </div>
+            <article class="mode mode-user reveal from-left">
+                <span class="mode-label">FOR CUSTOMER</span>
+                <h3>내 주변 카페를 발견하고, 쿠폰을 한곳에 모으다.</h3>
+                <p>위치 기반 지도와 제휴 카페 탐색, 스탬프 적립 현황을 사용자 흐름에 맞게 연결했습니다.</p>
+            </article>
 
-    <!-- 9. 양방향 스크롤 애니메이션 스크립트 -->
+            <article class="mode mode-owner reveal from-right">
+                <span class="mode-label">FOR OWNER</span>
+                <h3>로그인 순간, 운영 화면으로 전환되다.</h3>
+                <p>권한을 감지해 사장님 전용 대시보드와 일반 사용자 화면을 동적으로 분리했습니다.</p>
+            </article>
+        </section>
+
+        <section class="scene scene-ai">
+            <span class="ghost-number">03</span>
+            <div class="orbit orbit-1 reveal from-depth"></div>
+            <div class="orbit orbit-2 reveal from-depth"></div>
+
+            <span class="token token-a reveal from-left">#조용한</span>
+            <span class="token token-b reveal from-right">#디저트맛집</span>
+            <span class="token token-c reveal from-left">#공부하기좋은</span>
+            <span class="token token-d reveal from-right">#분위기좋은</span>
+
+            <div class="ai-core reveal from-depth">
+                <span class="eyebrow">AI Review Summary</span>
+                <h2>수백 개의 리뷰를<br>몇 개의 단어로.</h2>
+                <h3>광고성 문장은 덜어내고, 공간의 분위기만 남깁니다.</h3>
+                <p>텍스트 마이닝으로 리뷰의 핵심 표현을 추출하고, 사용자가 원하는 분위기의 카페를 더 빠르게 찾도록 돕습니다.</p>
+            </div>
+        </section>
+
+        <section class="scene scene-admin">
+            <div class="admin-heading reveal from-right">
+                <span class="eyebrow">Backoffice Control</span>
+                <h2>앱 뒤편의 질서를<br><span>웹에서 통제하다.</span></h2>
+            </div>
+
+            <div class="admin-stairs">
+                <div class="step step-1 reveal from-left">
+                    <span class="step-num">01 / detect</span>
+                    <strong>비정상 적립 감지</strong>
+                    <p>어뷰징 패턴과 악성 사용자의 비정상적인 스탬프 적립 흐름을 확인합니다.</p>
+                </div>
+                <div class="step step-2 reveal from-right">
+                    <span class="step-num">02 / block</span>
+                    <strong>원클릭 사용자 차단</strong>
+                    <p>운영자가 문제 사용자를 빠르게 제어하고 서비스의 신뢰도를 유지합니다.</p>
+                </div>
+                <div class="step step-3 reveal from-left">
+                    <span class="step-num">03 / observe</span>
+                    <strong>카페별 적립 추세 분석</strong>
+                    <p>발급량과 사용 흐름을 시각화해 실제 운영에 필요한 판단 근거를 제공합니다.</p>
+                </div>
+                <div class="step step-4 reveal from-right">
+                    <span class="step-num">04 / operate</span>
+                    <strong>서비스 생태계 관리</strong>
+                    <p>사용자 앱, 사장님 앱, 관리자 웹이 하나의 운영 구조로 연결됩니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene scene-outro">
+            <p class="outro-quote reveal from-left">“더 스마트하게 모으고,<br>더 완벽하게 머무르다.”</p>
+
+            <div class="outro-ring reveal from-depth">
+                <div class="outro-center">
+                    <h2>카페와 사람을<br><span>다시 잇다.</span></h2>
+                    <p>쿠키모아는 골목 카페의 가치를 발견하고, 사장님과 손님의 신뢰를 디지털 경험으로 연결합니다.</p>
+                </div>
+            </div>
+
+            <span class="outro-end reveal from-right">END OF PROJECT / COOKIE MOA</span>
+        </section>
+    </main>
+
     <script>
-        const observerOptions = {
-            root: null,
-            threshold: 0.12 
-        };
+        const scrollContainer = document.querySelector('#scroll-container');
+        const targets = document.querySelectorAll('.reveal');
 
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                } else {
-                    entry.target.classList.remove('visible');
-                }
+            entries.forEach((entry) => {
+                entry.target.classList.toggle('visible', entry.isIntersecting);
             });
-        }, observerOptions);
-
-        document.querySelectorAll('.ani-target').forEach((el) => {
-            observer.observe(el);
+        }, {
+            root: scrollContainer,
+            threshold: 0.16
         });
+
+        targets.forEach((target) => observer.observe(target));
     </script>
 </body>
 </html>
